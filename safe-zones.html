@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Safe Meetup Zones — Campus Market</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div class="shell-page">
+<div class="shell">
+    <header class="shell-topbar">
+        <button class="icon-btn" onclick="cmGoBack('checkout.html')" aria-label="Back">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <h1>Safe Meetup Zones<span class="topbar-sub">Choose a verified location</span></h1>
+        <span style="width:2.25rem;"></span>
+    </header>
+
+    <div class="shell-body">
+        <div class="map-art">
+            <span class="pin-dot" style="top:18px;left:28px;">📚</span>
+            <span class="pin-dot" style="top:42px;right:36px;">🍽️</span>
+            <span class="pin-dot" style="bottom:18px;left:96px;">🏢</span>
+            <span class="pin-dot" style="bottom:30px;right:90px;">🚧</span>
+            <span class="safe-flag">Safe Zone</span>
+        </div>
+
+        <div class="section-label" style="margin-top:0;">Available Safe Zones</div>
+        <div id="zoneList"></div>
+
+        <button type="button" class="btn btn-green btn-block" id="confirmBtn" style="margin-top:.4rem;" disabled>Confirm Location</button>
+
+        <div class="tips-card">
+            <div class="heading">🛡️ Safety Tips</div>
+            <ul>
+                <li>Always meet in well-lit, public areas</li>
+                <li>Bring a friend when collecting items</li>
+                <li>Verify items before completing transaction</li>
+                <li>Report suspicious activity to campus security</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</div>
+
+<script src="assets/js/products.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+let selected = localStorage.getItem('cm_selected_zone') || 'uenr-library';
+
+function renderZones() {
+    const list = document.getElementById('zoneList');
+    list.innerHTML = CM_SAFE_ZONES.map((z) => `
+        <div class="zone-row ${z.id === selected ? 'is-selected' : ''}" data-zone="${z.id}">
+            <span class="zicon">${z.icon}</span>
+            <div class="info">
+                <strong>${z.name}</strong>
+                <span>${z.sub}</span>
+                <span>📍 ${z.hours}</span>
+            </div>
+        </div>
+    `).join('');
+
+    list.querySelectorAll('.zone-row').forEach((row) => {
+        row.addEventListener('click', () => {
+            selected = row.dataset.zone;
+            renderZones();
+        });
+    });
+
+    document.getElementById('confirmBtn').disabled = false;
+}
+
+document.getElementById('confirmBtn').addEventListener('click', () => {
+    localStorage.setItem('cm_selected_zone', selected);
+    cmToast('Meetup location updated');
+    setTimeout(() => { window.location.href = 'checkout.html'; }, 350);
+});
+
+renderZones();
+</script>
+</body>
+</html>
